@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import numpy as np
 import torch
 from torch.utils.data import Dataset
 
@@ -81,7 +82,7 @@ class Kits23Dataset(Dataset):
             parents=True,
             exist_ok=True
         )
-        image, _, case_id, slice_id = self[index]
+        image, _, case_id, slice_id = self.get_slice(index)
         print(f"image case: {case_id}")
         path = path / f"case_{case_id}_slice_{slice_id}_image.png"
         plt.imsave(
@@ -97,7 +98,7 @@ class Kits23Dataset(Dataset):
             parents=True,
             exist_ok=True
         )
-        _, mask, case_id, slice_id = self[index]
+        _, mask, case_id, slice_id = self.get_slice(index)
         path = path / f"case_{case_id}_slice_{slice_id}_mask.png"
         plt.imsave(
             path,
@@ -105,3 +106,32 @@ class Kits23Dataset(Dataset):
             cmap='gray'
         )
         print(f"saved mask as png file at: {path}")
+
+    def overlay_mask(self, index: int, path: str = 'diagnostics/images') -> None:
+        path = Path(path)
+        path.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+        image, mask, case_id, slice_id = self.get_slice(index)
+        path = path / f"case_{case_id}_slice_{slice_id}_overlay.png"
+
+        image = image.squeeze().numpy()
+        mask = mask.squeeze().numpy()
+
+        image_rgb = np.stack([image, image, image], axis=-1)
+
+        result = image_rgb.copy()
+        result[mask == 0] = [0, 0, 0]
+        orange = np.array([1.0, 0.5, 0.0])
+        result[mask == 2] = (
+            0.2 * image_rgb[mask == 2] +
+            0.8 * orange
+        )
+        red = np.array([1.0, 0.0, 0.0])
+        result[mask == 3] = (
+            0.2 * image_rgb[mask == 3] +
+            0.8 * red
+        )
+
+        plt.imsave(path, np.clip(result, 0, 1))

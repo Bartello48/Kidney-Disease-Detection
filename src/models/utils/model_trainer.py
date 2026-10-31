@@ -105,7 +105,7 @@ class ModelTrainer:
                         new learning rate: {current_lr}"""
                     )
                     results.print_results()
-                statistics.append(results_dict)
+                statistics.append(results_dict.copy())
 
             return {
                 'train losses': train_losses,
