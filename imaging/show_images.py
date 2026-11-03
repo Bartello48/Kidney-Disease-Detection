@@ -70,14 +70,22 @@ image_slice, mask_slice = ppd.get_crop(
 save_image(image_slice, "cropped_slice", args.case_id, args.slice_id, -1025, 1500)
 print("saved cropped image")
 
-image_slice = ppd.normalize_hu(
-    image_slice,
-    HU_MIN,
-    HU_MAX
-)
+# image_slice = ppd.normalize_hu(
+#     image_slice,
+#     HU_MIN,
+#     HU_MAX
+# )
 
-save_image(image_slice, "normalized_slice", args.case_id, args.slice_id, None, None)
-print("saved normalized image")
+image_slice = np.clip(image_slice, HU_MIN, HU_MAX)
+
+save_image(image_slice, "HU_cropped_slice", args.case_id, args.slice_id, None, None)
+print("saved hu cropped image")
+
+image_slice = (image_slice - HU_MIN) / (HU_MAX - HU_MIN)
+image_slice = image_slice.astype(np.float32)
+
+save_image(image_slice, "HU_normalized_slice", args.case_id, args.slice_id, None, None)
+print("saved hu normalized image")
 
 image_slice, _ = ppd.resize(
     image_slice,

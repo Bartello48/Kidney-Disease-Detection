@@ -9,18 +9,18 @@ against each other on the same plot
 
 # ---------------------
 # sterowanie
-# model_name = 'Efficientnet'
-# models = {
-#     '-200_500': 'effnet_pre_hu_1e6',
-#     '-200_300': 'effnet_pre_huold',
-#     '100_400': 'effnet_pre_hualt'
-# }
-model_name = 'Resnet'
+model_name = 'Efficientnet'
 models = {
-    '-200_500': 'resnet_pre_hu',
-    '-200_300': 'resnet_pre_huold',
-    '100_400': 'resnet_pre_hualt'
+    '-200_500': 'effnet_pre_hu_1e6',
+    '-200_300': 'effnet_pre_huold',
+    '100_400': 'effnet_pre_hualt'
 }
+# model_name = 'Resnet'
+# models = {
+#     '-200_500': 'resnet_pre_hu',
+#     '-200_300': 'resnet_pre_huold',
+#     '100_400': 'resnet_pre_hualt'
+# }
 # ---------------------
 
 plt.figure()

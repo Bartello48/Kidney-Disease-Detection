@@ -62,7 +62,7 @@ def main(
         box_size
     )
 
-    output_path = Path('src/imaging/images') / f"case_{case_id}_slice_{slice_id}_{hu_min}_{hu_max}_overlay.png"
+    output_path = Path('imaging/images') / f"case_{case_id}_slice_{slice_id}_{hu_min}_{hu_max}_overlay.png"
     image = image_slice.squeeze().numpy()
     mask = mask_slice.squeeze().numpy()
 

@@ -13,6 +13,8 @@ wheels/
 
 # Private data
 .env
+images/
+plots/
 
 # Results
 *.png
