@@ -118,16 +118,18 @@ class ModelTester:
             threshold_cyst
         )
 
-        if log:
-            evaluation.print_results()
-
         if plot_curves:
-            ModelTester._plot_pr_roc(
+            best_threshold_cancer, best_threshold_cyst = ModelTester._plot_pr_roc(
                 results[1],
                 ModelStorage.get_save_path(save_name),
-                model_type
+                model_type,
+                log=log
             )
+            evaluation.best_cyst_threshold = best_threshold_cyst
+            evaluation.best_cancer_threshold = best_threshold_cancer
 
+        if log:
+            evaluation.print_results()
         return evaluation
 
     @staticmethod
@@ -172,10 +174,48 @@ class ModelTester:
         return path
 
     @staticmethod
-    def _plot_pr_roc(results: list, save_path: Path, model_type: str) -> None:  # ABSOLUTE SAVE PATH
+    def get_best_thresholds(
+        save_name: str,
+        model_type: str
+    ) -> tuple[float, float]:
+        model = ModelStorage.load_model(save_name, model_type)
+        config = ModelStorage.load_config(save_name)
+        _, validation_loader, _ = get_data_loaders(
+            config.dataset,
+            slices=config.slices,
+            get_test_loader=True, test_batch_size=config.test_batch_size
+        )
+        device = torch.device("cuda:0" if torch.cuda.is_available() else 'cpu')
+
+        results = ModelTester._run_prediction(
+            model,
+            device,
+            validation_loader,
+            criterion=None  # we dont need to calculate loss
+        )
+
+        return ModelTester._plot_pr_roc(
+            results[1],
+            None,
+            model_type=model_type,
+            log=False,
+            plot=False
+        )
+
+    @staticmethod
+    def _plot_pr_roc(
+        results: list,
+        save_path: Path,
+        model_type: str,
+        log: bool = True,
+        plot: bool = True
+    ) -> tuple[float, float]:  # ABSOLUTE SAVE PATH
         predictions = torch.stack([p for p, _ in results])
         predictions = torch.sigmoid(predictions).cpu().numpy()
         labels = torch.stack([y for _, y in results]).cpu().numpy()
+
+        best_threshold_cancer = None
+        best_threshold_cyst = None
 
         for class_idx, class_name in enumerate(["cancer", "cyst"]):
             y_score = predictions[:, class_idx]
@@ -188,23 +228,23 @@ class ModelTester:
             )
 
             pr_auc = auc(recall, precision)
-
-            plt.plot(
-                recall,
-                precision,
-                label=f"{class_name}, AUC={pr_auc:.3}"
-            )
-            plt.xlabel("Recall")
-            plt.ylabel("Precission")
-            plt.title(f"{model_type} model: Precision-Recall Curve")
-            plt.legend()
-            plt.grid()
-            path = ModelTester._get_image_save_path(
-                save_path,
-                f"{model_type}_model_{class_name}_pr-auc"
-            )
-            plt.savefig(path)
-            plt.close()
+            if plot:
+                plt.plot(
+                    recall,
+                    precision,
+                    label=f"{class_name}, AUC={pr_auc:.3}"
+                )
+                plt.xlabel("Recall")
+                plt.ylabel("Precission")
+                plt.title(f"{model_type} model: Precision-Recall Curve")
+                plt.legend()
+                plt.grid()
+                path = ModelTester._get_image_save_path(
+                    save_path,
+                    f"{model_type}_model_{class_name}_pr-auc"
+                )
+                plt.savefig(path)
+                plt.close()
 
             # ROC
             fpr, tpr, thresholds = roc_curve(
@@ -218,27 +258,43 @@ class ModelTester:
             j = tpr - fpr
             best_idx = j.argmax()
             best_threshold = thresholds[best_idx]
+            if plot:
+                plt.plot(
+                    fpr,
+                    tpr,
+                    label=f"{class_name}, AUC={roc_auc:.3}, "
+                    f"best threshold={best_threshold:.4}"
+                )
+                plt.xlabel("False Positive Rate")
+                plt.ylabel("True Positive Rate")
+                plt.title(f"{model_type} model: ROC Curve")
+                plt.legend()
+                plt.grid()
+                path = ModelTester._get_image_save_path(
+                    save_path,
+                    f"{model_type}_model_{class_name}_roc"
+                )
+                plt.savefig(path)
+                plt.close()
 
-            plt.plot(
-                fpr,
-                tpr,
-                label=f"{class_name}, AUC={roc_auc:.3}, "
-                f"best threshold={best_threshold:.4}"
-            )
-            plt.xlabel("False Positive Rate")
-            plt.ylabel("True Positive Rate")
-            plt.title(f"{model_type} model: ROC Curve")
-            plt.legend()
-            plt.grid()
-            path = ModelTester._get_image_save_path(
-                save_path,
-                f"{model_type}_model_{class_name}_roc"
-            )
-            plt.savefig(path)
-            plt.close()
+            if log:
+                print(
+                    f"{class_name}: "
+                    f"PR AUC={pr_auc:.4f}, "
+                    f"ROC AUC={roc_auc:.4f}"
+                )
 
-            print(
-                f"{class_name}: "
-                f"PR AUC={pr_auc:.4f}, "
-                f"ROC AUC={roc_auc:.4f}"
-            )
+            match class_name:
+                case 'cancer':
+                    best_threshold_cancer = best_threshold
+                case 'cyst':
+                    best_threshold_cyst = best_threshold
+                case _:
+                    raise ValueError(f'class {class_name} not specified for this model')
+
+        if best_threshold_cancer is None:
+            best_threshold_cancer = -1
+        if best_threshold_cyst is None:
+            best_threshold_cyst = -1
+
+        return best_threshold_cancer, best_threshold_cyst

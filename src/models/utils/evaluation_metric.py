@@ -34,6 +34,10 @@ class EvaluationMetric:
         if loss is None:
             self.loss_aplicable = False
 
+        # these have to be set manually to show up in payload
+        self.best_cancer_threshold = None
+        self.best_cyst_threshold = None
+
     @property
     def false_positive_rate(self):
         return self.fpr
@@ -85,6 +89,10 @@ class EvaluationMetric:
         }
         if self.loss_aplicable:
             payload['loss'] = self.loss
+        if self.best_cancer_threshold is not None:
+            payload['best_threshold_cancer'] = self.best_cancer_threshold
+        if self.best_cyst_threshold is not None:
+            payload['best_threshold_cyst'] = self.best_cyst_threshold
         return payload
 
     def print_results(self):
@@ -102,6 +110,8 @@ class EvaluationMetric:
         print(f"Recall: {self.recall[0].item()}")
         print(f"False Positive Rate: {self.fpr[0].item()}")
         print(f"F1 score: {self.f1[0].item()}")
+        if self.best_cancer_threshold is not None:
+            print(f'best_threshold_cancer = {self.best_cancer_threshold}')
         # cyst
         print("--- CYST ---")
         print(f"tp: {self.tp[1].item()}\tfn: {self.fn[1].item()}")
@@ -111,3 +121,5 @@ class EvaluationMetric:
         print(f"Recall: {self.recall[1].item()}")
         print(f"False Positive Rate: {self.fpr[1].item()}")
         print(f"F1 score: {self.f1[1].item()}")
+        if self.best_cyst_threshold is not None:
+            print(f'best_threshold_cyst = {self.best_cyst_threshold}')

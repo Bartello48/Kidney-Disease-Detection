@@ -13,13 +13,13 @@ wheels/
 
 # Private data
 .env
-images/
-plots/
 
 # Results
 *.png
 trained_models/
 jobs/
+images/
+plots/
 
 # Personal
 links
