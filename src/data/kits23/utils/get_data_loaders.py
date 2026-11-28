@@ -14,10 +14,13 @@ def get_data_loaders(
     slices: int = 1,
     get_train_loader: bool = False,
     train_batch_size: int = 0,
+    train_augmentation: bool = False,
     get_validation_loader: bool = False,
     validation_batch_size: int = 0,
+    validation_augmentation: bool = False,
     get_test_loader: bool = False,
     test_batch_size: int = 0,
+    test_augmentation: bool = False
 ):
     if (
         not get_train_loader and
@@ -35,7 +38,7 @@ def get_data_loaders(
             split = json.load(fh)
 
     if get_train_loader:
-        train_set = Kits23Dataset(split['train_slices'], slices)
+        train_set = Kits23Dataset(split['train_slices'], slices, train_augmentation)
         train_loader = DataLoader(
             train_set,
             batch_size=train_batch_size,
@@ -44,7 +47,7 @@ def get_data_loaders(
     else:
         train_loader = None
     if get_validation_loader:
-        validation_set = Kits23Dataset(split['validation_slices'], slices)
+        validation_set = Kits23Dataset(split['validation_slices'], slices, validation_augmentation)
         validation_loader = DataLoader(
             validation_set,
             batch_size=validation_batch_size,
@@ -53,7 +56,7 @@ def get_data_loaders(
     else:
         validation_loader = None
     if get_test_loader:
-        test_set = Kits23Dataset(split['test_slices'], slices)
+        test_set = Kits23Dataset(split['test_slices'], slices, test_augmentation)
         test_loader = DataLoader(
             test_set,
             batch_size=test_batch_size,

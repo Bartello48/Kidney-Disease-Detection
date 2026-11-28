@@ -4,13 +4,32 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset
 
+from .utils.image_augmentations import ImageAugmentation
+
 import matplotlib.pyplot as plt
 
 
 class Kits23Dataset(Dataset):
-    def __init__(self, data_slices: list[str], slices: int) -> None:
+    def __init__(
+        self,
+        data_slices: list[str],
+        slices: int,
+        augment: bool = False
+    ) -> None:
         self._data = data_slices
         self._slices = slices
+        self._augment_data = augment
+
+        self.transform = ImageAugmentation(
+            rotation=10,
+            translation=0.03,
+            scale=(0.98, 1.02),
+            spacial_probability=0.5,
+            intensity_scale=(0.95, 1.05),
+            intensity_shift=(-0.02, 0.02),
+            intensity_probability=0.5,
+            noise=0.0
+        )
 
     def __len__(self) -> int:
         return len(self._data)
@@ -58,6 +77,10 @@ class Kits23Dataset(Dataset):
                 image = image.squeeze(0)
             images.append(image)
         images = torch.stack(images, dim=0)
+
+        # data augmentation
+        if self._augment_data:
+            images = self.transform.augment(images)
 
         tumor_present = torch.any(samples[middle]['mask'] == 2)
         cyst_present = torch.any(samples[middle]['mask'] == 3)

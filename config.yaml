@@ -6,6 +6,7 @@ criterion:
   name: BCEWithLogitsLoss
 dataset: first-split.json
 epochs: 5
+augmentation: False
 learning_rate: 0.0001
 log: True
 model: efficientnet

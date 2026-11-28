@@ -17,8 +17,12 @@ def continue_training(
     train_loader, validation_loader, _ = get_data_loaders(
         config.dataset,
         slices=config.slices,
-        get_train_loader=True, train_batch_size=config.train_batch_size,
-        get_validation_loader=True, validation_batch_size=config.validation_batch_size,
+        get_train_loader=True,
+        train_batch_size=config.train_batch_size,
+        train_augmentation=config.augmentation,
+        get_validation_loader=True,
+        validation_batch_size=config.validation_batch_size,
+        validation_augmentation=False
     )
     criterion, kwargs = config.get_criterion()
     criterion = criterion(**kwargs)

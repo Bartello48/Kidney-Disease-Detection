@@ -118,6 +118,10 @@ class ConfigReader():
     def log(self):
         return self.data['log']
 
+    @property
+    def augmentation(self):
+        return self.data['augmentation']
+
     def _restore_config(self):
         data = {
             'seed': 2187,
@@ -126,6 +130,7 @@ class ConfigReader():
             'test_batch_size': 16,
             'learning_rate': 0.0001,
             'epochs': 5,
+            'augmentation': False,
             'log': True,
             'dataset': 'first-split.json',
             'model': 'efficientnet',

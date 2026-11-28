@@ -35,9 +35,9 @@ def run_jobs(save_f1: bool, jobs_path: str = None) -> None:
             train_loader, validation_loader, test_loader = get_data_loaders(
                 job.dataset,
                 job.slices,
-                True, job.train_batch_size,
-                True, job.validation_batch_size,
-                True, job.test_batch_size
+                True, job.train_batch_size, job.augmentation,
+                True, job.validation_batch_size, False,
+                True, job.test_batch_size, False
             )
 
             model = job.get_model()
