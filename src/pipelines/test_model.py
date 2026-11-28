@@ -4,7 +4,7 @@ from src.models.utils.model_storage import ModelStorage
 from src.models.utils.model_tester import ModelTester
 
 
-def calculate_thresholds(
+def calculate_optimal_thresholds(
     save_name: str,
     model_name: str,
     threshold_cancer: float,
@@ -13,13 +13,14 @@ def calculate_thresholds(
 ):
     if threshold_cyst is None or threshold_cancer is None:
         if calculate_thresholds:
-            chosen_threshold_cancer, chosen_threshold_cyst = ModelTester._plot_pr_roc()
+            chosen_threshold_cancer, chosen_threshold_cyst = ModelTester.get_best_thresholds(save_name, model_name)
         else:
             chosen_threshold_cancer, chosen_threshold_cyst = (0.5, 0.5)
         if threshold_cancer is None:
             threshold_cancer = chosen_threshold_cancer
         if threshold_cyst is None:
             threshold_cyst = chosen_threshold_cyst
+    return threshold_cancer, threshold_cyst
 
 
 def test_model(
@@ -37,7 +38,7 @@ def test_model(
         if (not latest and not best_loss and not best_f1) or latest:
             print('testing latest')
 
-            threshold_cancer, threshold_cyst = calculate_thresholds(
+            threshold_cancer, threshold_cyst = calculate_optimal_thresholds(
                 save_name,
                 'latest',
                 threshold_cancer,
@@ -63,7 +64,7 @@ def test_model(
         if best_loss:
             print('testing best')
 
-            threshold_cancer, threshold_cyst = calculate_thresholds(
+            threshold_cancer, threshold_cyst = calculate_optimal_thresholds(
                 save_name,
                 'best',
                 threshold_cancer,
@@ -89,7 +90,7 @@ def test_model(
         if best_f1:
             print('testing best f1')
 
-            threshold_cancer, threshold_cyst = calculate_thresholds(
+            threshold_cancer, threshold_cyst = calculate_optimal_thresholds(
                 save_name,
                 'best_f1',
                 threshold_cancer,
@@ -166,8 +167,8 @@ if __name__ == '__main__':
         args.latest,
         args.best_loss,
         args.best_f1,
-        float(args.threshold_cancer),
-        float(args.threshold_cyst),
+        args.threshold_cancer,
+        args.threshold_cyst,
         args.plot_curves,
         args.use_optimal_threshold
     )

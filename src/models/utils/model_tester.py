@@ -183,7 +183,7 @@ class ModelTester:
         _, validation_loader, _ = get_data_loaders(
             config.dataset,
             slices=config.slices,
-            get_test_loader=True, test_batch_size=config.test_batch_size
+            get_validation_loader=True, validation_batch_size=config.test_batch_size
         )
         device = torch.device("cuda:0" if torch.cuda.is_available() else 'cpu')
 

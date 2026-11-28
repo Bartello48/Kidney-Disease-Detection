@@ -111,7 +111,7 @@ class EvaluationMetric:
         print(f"False Positive Rate: {self.fpr[0].item()}")
         print(f"F1 score: {self.f1[0].item()}")
         if self.best_cancer_threshold is not None:
-            print(f'best_threshold_cancer = {self.best_cancer_threshold}')
+            print(f'best threshold on test set = {self.best_cancer_threshold}')
         # cyst
         print("--- CYST ---")
         print(f"tp: {self.tp[1].item()}\tfn: {self.fn[1].item()}")
@@ -122,4 +122,4 @@ class EvaluationMetric:
         print(f"False Positive Rate: {self.fpr[1].item()}")
         print(f"F1 score: {self.f1[1].item()}")
         if self.best_cyst_threshold is not None:
-            print(f'best_threshold_cyst = {self.best_cyst_threshold}')
+            print(f'best threshold on test set = {self.best_cyst_threshold}')
